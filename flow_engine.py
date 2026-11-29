@@ -339,6 +339,13 @@ DECISIONS = [
     {"id": "D12", "priority": "P1", "decision": "Policy and memory ownership: shared service or dedicated per agent",
      "options": "Shared policy set and shared memory | Dedicated engine and store per agent | Shared engine and store, org baseline plus agent-scoped policy set and namespace",
      "recommendation": "Shared policy engine with a mandatory org baseline (owned by security) plus a per-agent policy set that can only narrow it; per-agent memory namespace and dedicated checkpoints; retention, keys, deletion and audit owned by the platform; no cross-agent memory sharing, only explicit tool contracts"},
+    {"id": "D13", "priority": "P1", "decision": "Per-product instance model: where an agent needs its own instance, workspace or warehouse",
+     "options": "LLM gateway: one instance per environment, own virtual key and budget per agent | own workspace per agent. "
+                "Data platform: shared SQL warehouse with cost tags | dedicated warehouse per agent. "
+                "Tool gateway: one per account | one per agent",
+     "recommendation": "Share one instance per environment for the LLM gateway, tool gateway, registry, observability and API layer, and give each agent its own "
+                       "slice (key, budget, allow-list, consumer app, policy set, project). Give an agent its own LLM-gateway workspace, data warehouse or tool gateway only "
+                       "when budgets, audit or isolation must be separated. Verify each product's workspace, key and quota model first. See the Instances view"},
 ]
 
 LAYERS = [

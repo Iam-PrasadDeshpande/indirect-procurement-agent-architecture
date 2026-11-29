@@ -96,3 +96,109 @@ EXISTING = [
     ("Business context service", "Business context service"),
     ("Model providers (approved)", "Approved model providers"),
 ]
+
+
+# ---------------------------------------------------------------- instance model by product
+# How each PRODUCT is provisioned for one agent. Proposed design for evaluation; every vendor-behaviour statement
+# (workspaces, virtual keys, pricing model, quotas) must be verified against current vendor documentation.
+#   separate  SEPARATE INSTANCE: this agent gets its own deployment/resource of the product, per environment
+#   slice     SHARED + OWN SLICE: one shared instance per environment; each agent gets its own configured slice
+#   existing  EXISTING: already exists outside the platform; the agent consumes it (and may need its own credential)
+MODEL_LABEL = {"separate": "SEPARATE INSTANCE", "slice": "SHARED + OWN SLICE", "existing": "EXISTING SYSTEM"}
+MODEL_RULE = {
+    "separate": "A second agent gets its own copy.",
+    "slice": "Built once per environment; a second agent only adds a slice.",
+    "existing": "Not built by the platform; the agent consumes it.",
+}
+ENV_AWS = "Two accounts only: separate UAT and Production"
+ENV_PORTKEY = "Separate UAT and Production instances"
+
+# (family, model, generic name, product, per-environment, what is dedicated to each agent, why / note)
+PRODUCTS = [
+    # ---- AWS
+    ("AWS", "separate", "Agent runtime", "AWS AgentCore Runtime", ENV_AWS,
+     "its own runtime deployment, versions and aliases; one isolated session per conversation",
+     "Dedicated blast radius and release cycle. Idle cost should be near zero if billed on active use (verify)."),
+    ("AWS", "separate", "Agent memory", "AWS AgentCore Memory", ENV_AWS,
+     "its own memory resource: per-user partitions and checkpoints",
+     "Nothing is shared through memory; retention, keys and deletion are set by the platform (D12)."),
+    ("AWS", "separate", "Deterministic tools", "AWS Lambda functions", ENV_AWS,
+     "its own functions: rules check, quote scoring, totals",
+     "Code owned and versioned by the agent; called only through the tool gateway."),
+    ("AWS", "separate", "Execution role", "AWS IAM role", ENV_AWS,
+     "one least-privilege role per agent per account",
+     "Can call only this agent's gateway, model route and stores."),
+    ("AWS", "slice", "Workload identity", "AWS AgentCore Identity", ENV_AWS,
+     "its own workload identity and token-exchange configuration",
+     "The identity service is shared; each agent's identity is separate."),
+    ("AWS", "slice", "Tool gateway", "AWS AgentCore Gateway", ENV_AWS,
+     "its own tool targets and allow-list",
+     "One gateway per account. Give an agent its own gateway only if hard isolation is required."),
+    ("AWS", "slice", "Policy engine", "AWS AgentCore Policy (Cedar)", ENV_AWS,
+     "its own policy set, layered on the mandatory org baseline",
+     "An agent policy can only narrow the baseline (D12). Baseline plus per-agent layering is unverified."),
+    ("AWS", "slice", "Agent and tool registry", "AWS Agent Registry", ENV_AWS,
+     "its agent record and tool descriptors",
+     "Registers and discovers; never an execution hop."),
+    ("AWS", "slice", "Observability", "AWS CloudWatch + Evaluations", ENV_AWS,
+     "its own log group or namespace, dashboards and cost attribution",
+     "One trace id per request across runtime, gateways and the LLM gateway."),
+    # ---- Portkey
+    ("Portkey", "slice", "LLM gateway", "Portkey", ENV_PORTKEY,
+     "its own virtual key, token budget, model allow-list and guardrail profile",
+     "Share one LLM gateway per environment. A separate workspace per agent only if budgets or audit must be isolated (D13, verify)."),
+    ("Portkey", "existing", "Approved model providers", "Approved model providers", "Per provider account",
+     "nothing: the agent never holds a provider key",
+     "Reached only through the LLM gateway."),
+    # ---- Databricks
+    ("Databricks", "existing", "Data platform", "Databricks workspace", "Existing workspaces: confirm UAT/Production mapping",
+     "its own service principal with read-only grants on approved data products",
+     "No separate workspace. Whether the SQL warehouse is shared or dedicated is open (D13); default shared with cost tags."),
+    ("Databricks", "existing", "Business context service", "Business context service", "Existing: confirm",
+     "read access to supplier and category entities",
+     "Governed entities; the agent reads through a gateway target."),
+    # ---- SAP and API layer
+    ("SAP / Apigee", "slice", "SAP API layer", "Apigee MCP", "Existing landscape: confirm UAT/Production mapping",
+     "its own consumer app, API products, quota and payload rules",
+     "Other consumers share it. Two gateways in series with separate jobs."),
+    ("SAP / Apigee", "existing", "ERP backend", "SAP S/4HANA", "Existing landscape: confirm UAT/Production mapping",
+     "requester identity propagated; business authorisation per user",
+     "No separate ERP instance. Verify released API names against the target release."),
+    ("SAP / Apigee", "existing", "ERP approval workflow", "SAP flexible workflow", "Existing: confirm",
+     "its own approval step definitions, if the release strategy needs them",
+     "Approvals stay in the system of record."),
+    # ---- Microsoft
+    ("Microsoft", "existing", "Identity provider", "Microsoft Entra ID", "One tenant",
+     "its own app registration and scopes for on-behalf-of exchange",
+     "One registration per agent per environment (proposal)."),
+    # ---- GitLab
+    ("GitLab", "slice", "CI/CD pipeline", "GitLab CI/CD", "One instance; promotion UAT then Production in the pipeline",
+     "its own project, pipeline and protected environments",
+     "One image digest promoted; evaluation gate before Production."),
+    # ---- Other existing
+    ("Other systems", "existing", "Non-SAP systems", "ITSM, contract store, supplier portal", "Existing: confirm",
+     "scoped gateway targets (read-only unless approved)",
+     "Quote and document text is untrusted input."),
+    ("Other systems", "existing", "External data feeds", "Supplier risk and price benchmarks", "Existing: confirm",
+     "read access through a gateway target",
+     "Treat as untrusted input."),
+]
+
+
+def product_counts():
+    out = {m: 0 for m in MODEL_LABEL}
+    for p in PRODUCTS:
+        out[p[1]] += 1
+    return out
+
+
+# family heading: vendor mode, generic mode
+FAMILY_LABEL = {
+    "AWS": ("AWS", "Agent platform (cloud)"),
+    "Portkey": ("Portkey", "LLM gateway"),
+    "Databricks": ("Databricks", "Data platform"),
+    "SAP / Apigee": ("SAP / Apigee", "SAP and API layer"),
+    "Microsoft": ("Microsoft", "Identity"),
+    "GitLab": ("GitLab", "CI/CD"),
+    "Other systems": ("Other systems", "Other systems"),
+}

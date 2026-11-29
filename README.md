@@ -36,3 +36,9 @@ Colour means ownership only: blue thick border = dedicated to the agent, green =
 
 ## Deploy and run locally
 See `DEPLOY.md` (Streamlit Community Cloud, Windows bundle via `run_windows.bat`, run from source). `python bundle.py` builds `dist/arch_flow_windows.zip`.
+
+## Separate instance or shared, by product
+`scopes.py` is the single source of truth for who owns what. Two views read it: **Who owns what** (by component) and **Separate vs shared** (by product: AWS, Portkey, Databricks, SAP/Apigee, Microsoft, GitLab, others), which says for each product whether the agent needs its own instance, gets its own slice of one shared instance, or just consumes an existing system. Open choices are decisions D12 and D13 on the Decision board. Product-behaviour statements must be verified against vendor documentation.
+
+## Diagram viewer
+Diagrams open in a pan, zoom and full-screen viewer (`viewer.py`, an in-page Streamlit component, not an iframe). Full screen uses a page overlay that always works, and the browser's own full screen when allowed. Ctrl + scroll or pinch zooms; plain scroll moves the page; Esc leaves full screen.
