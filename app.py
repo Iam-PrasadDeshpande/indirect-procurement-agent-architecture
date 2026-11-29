@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 import block_diagram as bd
+import bundle
 import topology_diagram as td
 import flow_engine as fe
 
@@ -109,6 +110,21 @@ at_end = ss.idx == len(steps) - 1 and not at_gate
 
 st.title("Agentic indirect procurement: end-to-end architecture flow")
 st.caption(f"Request: “{fe.SAMPLE_REQUEST}”")
+
+
+@st.cache_data(show_spinner=False)
+def _bundle():
+    data = bundle.build_zip()
+    return data, bundle.sha256(data)
+
+
+with st.expander("Run it on your laptop (Windows)"):
+    _zip, _sha = _bundle()
+    c_a, c_b = st.columns([3, 1])
+    c_a.markdown(f"Small bundle ({len(_zip) / 1024:.0f} KB): source and a launcher only. Python 3.10+ is needed on first "
+                 f"launch; packages install once. Simulation only, nothing external is called.<br>"
+                 f"<span class='small'>SHA-256 {_sha}</span>", unsafe_allow_html=True)
+    c_b.download_button("Download Windows bundle", _zip, bundle.NAME, "application/zip", width="stretch")
 
 tab_block, tab_topo, tab_deploy, tab_review, tab_flow, tab_align, tab_dec = st.tabs(
     ["Block architecture", "Reference topology", "Deployment model", "Architecture review", "Live flow",

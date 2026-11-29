@@ -29,3 +29,6 @@ streamlit run app.py
 - `topology_diagram.py` draws the one-agent reference topology (with an 11-step worked example) and the recommended deployment model. Static copies: `reference_topology.svg`, `reference_topology_vendor.svg`, `deployment_model.svg`.
 - `DEPLOYMENT_OPTIONS.md` compares deployment options and records the recommendation (decisions D10, D11 on the Decision board).
 - Proposed design for evaluation; not an approved or tenant-verified architecture. Product-behaviour assumptions must be verified against vendor documentation.
+
+## Deploy and run locally
+See `DEPLOY.md` (Streamlit Community Cloud, Windows bundle via `run_windows.bat`, run from source). `python bundle.py` builds `dist/arch_flow_windows.zip`.

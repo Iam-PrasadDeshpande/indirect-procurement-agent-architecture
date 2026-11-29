@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 board_state.json
 .streamlit/secrets.toml
+.venv/
+dist/
