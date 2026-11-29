@@ -1,0 +1,26 @@
+# Agentic indirect procurement – live architecture flow
+
+A Streamlit app that walks one indirect-procurement request (an external consultant at about EUR 45,000) end to end through the proposed agent architecture: intake, sourcing, award, order and close. Along the way it shows two human approval gates, policy permit and deny decisions, identity propagation and a deterministic quote-scoring step. It also has an alignment board for the architecture layers and decisions.
+
+This is a simulation. It calls no cloud, API-management or ERP system, and all IDs, amounts, token counts and costs are sample values. Labels are generic by default; the sidebar toggle "Show vendor product names" switches them to vendor names.
+
+## Run
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Tabs
+
+- **Block architecture**: layered target architecture for the indirect procurement agent, from the user layer to the systems of record. It shows the UAT and production accounts, the GitLab delivery pipeline, where rules and governance live, and the open decisions O1–O8. Downloadable as SVG.
+- **Architecture review**: infrastructure, AWS, AI, SAP and indirect procurement review (`REVIEW.md`).
+
+- **Live flow**: step through the request with Step, Play or Run to next stop, and click Approve or Reject at each gate. The sidebar switches the scenario between budget available or exhausted, and with or without a prompt injection in a supplier quote. Each step shows who decided it (LLM, deterministic rule, human, policy or platform), the acting principal, the policy decision, the data passed and the architecture decisions the step depends on.
+- **Architecture alignment**: set each layer to Aligned, Needs validation or Gap, with notes.
+- **Decision board**: decisions D1–D9 with status, owner role and notes, plus a count of the flow steps that depend on each one. Save writes `board_state.json` next to the app, which is shared by everyone using the same instance. You can also download the board as JSON or as a Markdown summary.
+
+## Files
+
+- `flow_engine.py`: the flow, its branches, the scoring and the diagram generation. It is pure Python and testable without Streamlit.
+- `app.py`: the Streamlit UI.
