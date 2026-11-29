@@ -330,6 +330,12 @@ DECISIONS = [
      "options": "Separate reports | One trace ID across both", "recommendation": "Propagate one trace ID; report cost per successful outcome"},
     {"id": "D9", "priority": "P2", "decision": "Registry scope: agents, internal tools and SAP MCP tools",
      "options": "AWS-hosted only | All enterprise tools", "recommendation": "All tools, including SAP MCP tools, with owner and data class"},
+    {"id": "D10", "priority": "P1", "decision": "Agent deployment model: unit of runtime deployment and what is shared",
+     "options": "One shared runtime for all agents | One dedicated runtime per agent, shared platform services | Runtime per user, tenant or step | Self-managed containers",
+     "recommendation": "One dedicated runtime deployment per agent per account; shared gateway, policy, LLM gateway, registry, observability; isolation per session. See DEPLOYMENT_OPTIONS.md"},
+    {"id": "D11", "priority": "P1", "decision": "Human approval waits: hold the session or checkpoint and resume",
+     "options": "Keep session open while waiting | Checkpoint, end invocation, resume on approval event",
+     "recommendation": "Checkpoint and resume on event; approvals stay in the system of record; no compute while waiting"},
 ]
 
 LAYERS = [

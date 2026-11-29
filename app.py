@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 import block_diagram as bd
+import topology_diagram as td
 import flow_engine as fe
 
 STATE_FILE = Path(__file__).with_name("board_state.json")
@@ -22,7 +23,7 @@ DEC_STATUS = ["Open", "Proposed", "Agreed", "Deferred"]
 st.set_page_config(page_title="Agentic Procurement Architecture", layout="wide")
 st.markdown("""
 <style>
-.block-container{padding-top:1.6rem;max-width:1400px}
+.block-container{padding-top:1.6rem;max-width:1900px}
 .card{border:1px solid #c3cbd2;border-radius:4px;padding:14px 16px;margin-bottom:10px}
 .card.deny{border:2px solid #e8251a}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:2px;margin-right:6px;border:1px solid currentColor}
@@ -48,7 +49,12 @@ def default_board():
 def load_board():
     if STATE_FILE.exists():
         try:
-            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            board = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            have = {d["id"] for d in board.get("decisions", [])}
+            board.setdefault("decisions", []).extend(  # decisions added after the board was saved
+                {**d, "status": "Open", "owner": "Platform architecture lead", "notes": ""}
+                for d in fe.DECISIONS if d["id"] not in have)
+            return board
         except (json.JSONDecodeError, OSError):
             st.warning("Saved board could not be read; starting from defaults.")
     return default_board()
@@ -104,8 +110,9 @@ at_end = ss.idx == len(steps) - 1 and not at_gate
 st.title("Agentic indirect procurement: end-to-end architecture flow")
 st.caption(f"Request: “{fe.SAMPLE_REQUEST}”")
 
-tab_block, tab_review, tab_flow, tab_align, tab_dec = st.tabs(
-    ["Block architecture", "Architecture review", "Live flow", "Architecture alignment", "Decision board"])
+tab_block, tab_topo, tab_deploy, tab_review, tab_flow, tab_align, tab_dec = st.tabs(
+    ["Block architecture", "Reference topology", "Deployment model", "Architecture review", "Live flow",
+     "Architecture alignment", "Decision board"])
 
 # ---------------------------------------------------------------- block architecture
 with tab_block:
@@ -115,6 +122,22 @@ with tab_block:
     st.subheader("Open decisions on the diagram")
     st.dataframe(pd.DataFrame([{"id": k, "open decision": v} for k, v in bd.OPEN.items()]),
                  hide_index=True, width="stretch")
+
+# ---------------------------------------------------------------- topology and deployment
+with tab_topo:
+    st.caption("Reference topology for one agent in one environment, with a worked example. "
+               "Proposed design for evaluation; not an approved or tenant-verified architecture.")
+    tsvg = td.topology_svg(vendor=vendor, dark=dark)
+    st.markdown(f'<div style="overflow-x:auto">{tsvg}</div>', unsafe_allow_html=True)
+    st.download_button("Download topology (.svg)", tsvg, "reference_topology.svg", "image/svg+xml")
+
+with tab_deploy:
+    dsvg = td.deployment_svg(vendor=vendor, dark=dark)
+    st.markdown(f'<div style="overflow-x:auto">{dsvg}</div>', unsafe_allow_html=True)
+    st.download_button("Download deployment model (.svg)", dsvg, "deployment_model.svg", "image/svg+xml")
+    opts = Path(__file__).with_name("DEPLOYMENT_OPTIONS.md")
+    if opts.exists():
+        st.markdown(opts.read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------- review
 with tab_review:

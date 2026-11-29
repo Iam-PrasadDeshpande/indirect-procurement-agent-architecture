@@ -24,3 +24,8 @@ streamlit run app.py
 
 - `flow_engine.py`: the flow, its branches, the scoring and the diagram generation. It is pure Python and testable without Streamlit.
 - `app.py`: the Streamlit UI.
+
+## Reference topology and deployment model
+- `topology_diagram.py` draws the one-agent reference topology (with an 11-step worked example) and the recommended deployment model. Static copies: `reference_topology.svg`, `reference_topology_vendor.svg`, `deployment_model.svg`.
+- `DEPLOYMENT_OPTIONS.md` compares deployment options and records the recommendation (decisions D10, D11 on the Decision board).
+- Proposed design for evaluation; not an approved or tenant-verified architecture. Product-behaviour assumptions must be verified against vendor documentation.
