@@ -94,6 +94,31 @@ h1.hero{font-size:34px;line-height:1.15;margin:.35rem 0 .6rem;color:var(--ink);f
 .foot b{color:var(--ink)}
 @media(max-width:900px){.steps{flex-direction:column}.arr{transform:rotate(90deg);padding:6px 0}
   .foot span:last-child{display:none}h1.hero{font-size:27px}}
+/* phone */
+@media(max-width:640px){
+  html,body,.stApp{overflow-x:hidden}
+  .block-container{padding-bottom:4.5rem!important}
+  .st-key-shell{flex-wrap:wrap!important;gap:.4rem .6rem!important;padding:.5rem .8rem}
+  .brand small{display:none}.brand b{font-size:14px}.pill{display:none}
+  .st-key-shell>div:nth-child(3),.st-key-shell>div:nth-child(6){display:none!important}
+  .st-key-shell>div:nth-child(2){flex:1 1 200px!important}
+  .st-key-shell{position:static!important}
+  .st-key-shell>div:nth-child(4),.st-key-shell>div:nth-child(5){width:auto!important;flex:1 1 140px!important;
+    min-width:0!important}
+  .st-key-page{padding:1rem .8rem .6rem}
+  h1.hero{font-size:24px}.lede{font-size:14px}
+  .st-key-chips{flex-wrap:wrap!important}
+  .st-key-chips button{min-height:38px;white-space:normal;text-align:left}
+  .stButton button,.stDownloadButton button{min-height:44px}
+  .meta{line-height:1.9}.chip{margin:4px 0 0 0;display:inline-block}
+  .stp{padding:12px 14px}
+  .st-key-laptop{padding:10px 12px}
+  .hint{display:block}
+  div[style*="overflow-x:auto"]>svg{min-width:900px!important;width:900px!important;max-width:none!important}
+  .foot{padding:6px .8rem;font-size:10.5px}
+  [data-testid=stMetric]{padding:2px 0}
+}
+.hint{display:none;font-size:12px;color:var(--mut);margin:.2rem 0}
 </style>""", unsafe_allow_html=True)
 
 
@@ -249,17 +274,20 @@ if ss.page == "home":
                          hide_index=True, width="stretch")
         with t2:
             svg = bd.block_svg(vendor=vendor, dark=dark)
-            st.markdown(f'<div style="overflow-x:auto">{svg}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch">{svg}</div>',
+                        unsafe_allow_html=True)
             st.download_button("Download diagram (.svg)", svg, "block_architecture.svg", "image/svg+xml")
         with t3:
             st.caption("Reference topology for one agent in one environment, with a worked example. "
                        "Proposed design for evaluation; not an approved or tenant-verified architecture.")
             tsvg = td.topology_svg(vendor=vendor, dark=dark)
-            st.markdown(f'<div style="overflow-x:auto">{tsvg}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch">{tsvg}</div>',
+                        unsafe_allow_html=True)
             st.download_button("Download topology (.svg)", tsvg, "reference_topology.svg", "image/svg+xml")
         with t4:
             dsvg = td.deployment_svg(vendor=vendor, dark=dark)
-            st.markdown(f'<div style="overflow-x:auto">{dsvg}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch">{dsvg}</div>',
+                        unsafe_allow_html=True)
             st.download_button("Download deployment model (.svg)", dsvg, "deployment_model.svg", "image/svg+xml")
             opts = Path(__file__).with_name("DEPLOYMENT_OPTIONS.md")
             if opts.exists():
