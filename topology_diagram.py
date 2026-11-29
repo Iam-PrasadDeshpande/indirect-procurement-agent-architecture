@@ -153,7 +153,7 @@ class _Svg:
 
     def done(self, title, desc):
         head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" '
-                f'style="width:100%;min-width:1400px;height:auto" role="img" aria-label="{_esc(title)}" '
+                f'style="width:100%;height:auto" role="img" aria-label="{_esc(title)}" '
                 f'font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>{_esc(title)}</title>'
                 f'<desc>{_esc(desc)}</desc>')
         bg = f'<rect width="{self.w}" height="{self.h}" fill="{self.t["bg"]}"/>'
@@ -267,6 +267,7 @@ def topology_svg(vendor=False, dark=False):
         for j, ln in enumerate(lines):
             s.text(x + 44, y + 46 + 18 * j, ln, 13, 400, t["mut"])
         yy[c] += h + 10
+    s.h = int(max(yy) + 24)  # size the canvas from the content so the last example steps are never clipped
     return s.done("Agent reference topology with worked example",
                   "Proposed reference topology for one agent: channel, agent runtime, tool gateway, SAP API layer, integration, ERP, "
                   "non-SAP and data branch, human approval gate, control plane and deployment, with an 11-step worked example.")

@@ -5,9 +5,11 @@ Simulation only. No cloud, API-management, ERP or data-platform system is called
 Labels are generic by default; vendor product names can be shown from the header selector.
 """
 import json
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import streamlit as st
@@ -15,6 +17,7 @@ import streamlit as st
 import block_diagram as bd
 import bundle
 import flow_engine as fe
+import mobile
 import topology_diagram as td
 
 STATE_FILE = Path(__file__).with_name("board_state.json")
@@ -43,6 +46,7 @@ st.markdown("""
 header[data-testid=stHeader],[data-testid=stSidebar],[data-testid=stSidebarCollapsedControl],
 #MainMenu,footer{display:none!important}
 .stApp{background:var(--bg)}
+[data-testid=stElementContainer]:has(style){display:none!important}
 .block-container{padding:0 0 3.5rem 0!important;max-width:none!important}
 /* shell bar */
 .st-key-shell{background:#fff;border-bottom:1px solid var(--line);padding:.55rem 1.5rem;
@@ -57,7 +61,7 @@ header[data-testid=stHeader],[data-testid=stSidebar],[data-testid=stSidebarColla
   background:#e8f1fb;border:1px solid #bcd6f2;padding:5px 10px;border-radius:4px;white-space:nowrap}
 .st-key-shell [data-baseweb=select]>div{min-height:34px;font-size:13px}
 /* page */
-.st-key-page{max-width:1180px;margin:0 auto;padding:1.6rem 1.5rem 1rem}
+.st-key-page{max-width:1320px;margin:0 auto;padding:1.6rem 1.5rem 1rem}
 .eyebrow{font-size:11px;letter-spacing:.09em;font-weight:700;color:var(--mut);text-transform:uppercase}
 h1.hero{font-size:34px;line-height:1.15;margin:.35rem 0 .6rem;color:var(--ink);font-weight:700;padding:0}
 .lede{max-width:700px;color:#3c4d5e;font-size:15px;line-height:1.55;margin-bottom:1rem}
@@ -171,7 +175,36 @@ def _bundle():
 if "board" not in st.session_state:
     st.session_state.board = load_board()
 ss = st.session_state
-ss.setdefault("page", st.query_params.get("page") if st.query_params.get("page") in PAGES else "home")
+ss.setdefault("labels_val", LABELS[0])
+ss.setdefault("diagrams_val", DIAGRAMS[0])
+
+_TO_MOBILE = {"review": "more", "align": "board", "dec": "board"}
+_TO_DESKTOP = {"diag": "home", "board": "dec", "more": "review"}
+
+
+def _detect_view():
+    """Phones get the mobile app layout. ?view=mobile|desktop overrides and is remembered for the session."""
+    q = st.query_params.get("view")
+    if q in ("mobile", "desktop"):
+        return q
+    if "view" in ss:
+        return ss.view
+    try:
+        ua = st.context.headers.get("user-agent", "") or ""
+    except Exception:
+        ua = ""
+    return "mobile" if re.search(r"Mobi|Android|iPhone|iPod", ua) else "desktop"
+
+
+_first = "view" not in ss
+ss.view = _detect_view()
+MOBILE = ss.view == "mobile"
+_q = st.query_params.get("page")
+ss.setdefault("page", _q if _q in PAGES or _q in mobile.MPAGES else "home")
+if MOBILE and ss.page in _TO_MOBILE:
+    ss.page = _TO_MOBILE[ss.page]
+if not MOBILE and ss.page in _TO_DESKTOP:
+    ss.page = _TO_DESKTOP[ss.page]
 ss.setdefault("scn", 0)
 ss.setdefault("idx", 0)
 ss.setdefault("approvals", {})
@@ -182,6 +215,21 @@ ss.setdefault("cfg", None)
 # ---------------------------------------------------------------- navigation and scenario callbacks
 def go(page_key):
     ss.page = page_key
+    ss.playing = False
+
+
+def sync_labels():
+    ss.labels_val = ss.get("labels") or ss.get("m_labels") or ss.labels_val
+
+
+def sync_diagrams():
+    ss.diagrams_val = ss.get("diagrams") or ss.get("m_diagrams") or ss.diagrams_val
+
+
+def set_view(v):
+    ss.view = v
+    st.query_params["view"] = v
+    ss.page = "home"
     ss.playing = False
 
 
@@ -198,21 +246,26 @@ def run_flow(i=None):
 
 
 # ---------------------------------------------------------------- shell bar
-with st.container(horizontal=True, vertical_alignment="center", key="shell"):
-    with st.popover("☰  Menu"):
-        st.caption("PROCUREMENT AGENT WORKSPACE")
-        for k, v in PAGES.items():
-            st.button(v, key=f"nav_{k}", on_click=go, args=(k,), width="stretch",
-                      type="primary" if ss.page == k else "secondary")
-    st.markdown(f'<div class="brand"><div class="logo">A</div><div><small>Indirect procurement agent · '
-                f'local demo</small><b>{PAGES[ss.page]}</b></div></div>', unsafe_allow_html=True)
-    st.space("stretch")
-    labels = st.selectbox("Labels", LABELS, key="labels", label_visibility="collapsed", width=190)
-    diagrams = st.selectbox("Diagrams", DIAGRAMS, key="diagrams", label_visibility="collapsed", width=160)
-    st.markdown('<span class="pill">LOCAL SIMULATION</span>', unsafe_allow_html=True)
+if not MOBILE:
+    with st.container(horizontal=True, vertical_alignment="center", key="shell"):
+        with st.popover("☰  Menu"):
+            st.caption("PROCUREMENT AGENT WORKSPACE")
+            for k, v in PAGES.items():
+                st.button(v, key=f"nav_{k}", on_click=go, args=(k,), width="stretch",
+                          type="primary" if ss.page == k else "secondary")
+            st.divider()
+            st.button("Switch to mobile view", key="to_mobile", on_click=set_view, args=("mobile",), width="stretch")
+        st.markdown(f'<div class="brand"><div class="logo">A</div><div><small>Indirect procurement agent · '
+                    f'local demo</small><b>{PAGES[ss.page]}</b></div></div>', unsafe_allow_html=True)
+        st.space("stretch")
+        st.selectbox("Labels", LABELS, index=LABELS.index(ss.labels_val), key="labels", on_change=sync_labels,
+                     label_visibility="collapsed", width=190)
+        st.selectbox("Diagrams", DIAGRAMS, index=DIAGRAMS.index(ss.diagrams_val), key="diagrams", on_change=sync_diagrams,
+                     label_visibility="collapsed", width=160)
+        st.markdown('<span class="pill">LOCAL SIMULATION</span>', unsafe_allow_html=True)
 
-vendor = labels == LABELS[1]
-dark = diagrams == DIAGRAMS[1]
+vendor = ss.labels_val == LABELS[1]
+dark = ss.diagrams_val == DIAGRAMS[1]
 budget_ok, inject = SCENARIOS[SCN[ss.scn]]
 
 cfg = (budget_ok, inject)
@@ -226,6 +279,14 @@ at_gate = bool(cur["gate"]) and cur["gate"] not in ss.approvals
 at_end = ss.idx == len(steps) - 1 and not at_gate
 
 
+def diagram_view(svg):
+    """Fit-to-width diagram (complete, no clipping) plus an optional pan/zoom viewer for the small text."""
+    st.markdown('<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div>'
+                '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">' + svg + '</div>', unsafe_allow_html=True)
+    with st.expander("Open zoom and pan viewer"):
+        st.iframe(mobile.viewer_html(svg, dark, 720), height=726)  # content generated by this app only
+
+
 def scenario_row(run_label):
     c1, c2 = st.columns([4.2, 1], vertical_alignment="bottom")
     ss["scn_sel"] = SCN[ss.scn]  # ss.scn is the source of truth; keeps the widget in step with chips
@@ -233,10 +294,25 @@ def scenario_row(run_label):
     c2.button(run_label, type="primary", width="stretch", on_click=run_flow)
 
 
+def scenario_row_mobile(run_label="Run flow"):
+    ss["scn_sel"] = SCN[ss.scn]
+    st.selectbox("Scenario", SCN, key="scn_sel", on_change=on_scn_select)
+    st.button(run_label, type="primary", width="stretch", on_click=run_flow, icon=":material/play_arrow:")
+
+
 page = st.container(key="page")
 
+# ================================================================ MOBILE APP
+if MOBILE:
+    mobile.render(SimpleNamespace(
+        ss=ss, fe=fe, bd=bd, td=td, steps=steps, cur=cur, at_gate=at_gate, at_end=at_end, vendor=vendor, dark=dark,
+        SCN=SCN, LABELS=LABELS, DIAGRAMS=DIAGRAMS, DEC_STATUS=DEC_STATUS, LAYER_STATUS=LAYER_STATUS,
+        go=go, run_flow=run_flow, set_view=set_view, sync_labels=sync_labels, sync_diagrams=sync_diagrams,
+        scenario_row_mobile=scenario_row_mobile, save_board=save_board, load_board=load_board,
+        board_markdown=board_markdown))
+
 # ================================================================ HOME
-if ss.page == "home":
+elif ss.page == "home":
     with page:
         st.markdown('<div class="eyebrow">Procurement / Agent</div>'
                     '<h1 class="hero">Explore the indirect procurement agent</h1>'
@@ -274,20 +350,17 @@ if ss.page == "home":
                          hide_index=True, width="stretch")
         with t2:
             svg = bd.block_svg(vendor=vendor, dark=dark)
-            st.markdown(f'<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch">{svg}</div>',
-                        unsafe_allow_html=True)
+            diagram_view(svg)
             st.download_button("Download diagram (.svg)", svg, "block_architecture.svg", "image/svg+xml")
         with t3:
             st.caption("Reference topology for one agent in one environment, with a worked example. "
                        "Proposed design for evaluation; not an approved or tenant-verified architecture.")
             tsvg = td.topology_svg(vendor=vendor, dark=dark)
-            st.markdown(f'<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch">{tsvg}</div>',
-                        unsafe_allow_html=True)
+            diagram_view(tsvg)
             st.download_button("Download topology (.svg)", tsvg, "reference_topology.svg", "image/svg+xml")
         with t4:
             dsvg = td.deployment_svg(vendor=vendor, dark=dark)
-            st.markdown(f'<div class="hint">Swipe sideways to pan the diagram. Pinch to zoom.</div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch">{dsvg}</div>',
-                        unsafe_allow_html=True)
+            diagram_view(dsvg)
             st.download_button("Download deployment model (.svg)", dsvg, "deployment_model.svg", "image/svg+xml")
             opts = Path(__file__).with_name("DEPLOYMENT_OPTIONS.md")
             if opts.exists():
@@ -471,13 +544,14 @@ elif ss.page == "dec":
                    "using the same app instance; on a hosted app it is temporary, so download the JSON to keep it.")
 
 # ---------------------------------------------------------------- footer
-st.markdown('<div class="foot"><span><b>Demo and learning purposes only.</b> Sample data; no cloud, API-management, '
+if not MOBILE:
+  st.markdown('<div class="foot"><span><b>Demo and learning purposes only.</b> Sample data; no cloud, API-management, '
             'ERP or data-platform system is connected.</span>'
-            '<span>Proposed design for evaluation, not an approved or tenant-verified architecture.</span></div>',
-            unsafe_allow_html=True)
+              '<span>Proposed design for evaluation, not an approved or tenant-verified architecture.</span></div>',
+              unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- autoplay
-if ss.playing and ss.page == "flow":
+if ss.playing and ss.page == "flow" and not MOBILE:
     if at_gate or at_end:
         ss.playing = False
         st.rerun()

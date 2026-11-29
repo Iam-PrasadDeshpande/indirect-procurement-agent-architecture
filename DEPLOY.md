@@ -41,3 +41,10 @@ streamlit run app.py
 - The content is a proposed design for evaluation, not an approved architecture; keep that wording on anything you circulate.
 - Re-run the name scan against your own list of organisation, people and internal platform names. The scan in this repository only covers personal names and emails.
 - Product-behaviour statements in `DEPLOYMENT_OPTIONS.md` and SAP API names in `REVIEW.md` must be verified against vendor documentation and the target S/4HANA release.
+
+## 5. Mobile app view
+Phones get a separate mobile layout automatically (detected from the browser's user agent): a bottom tab bar (Home, Flow, Diagrams, Board, More), a one-step-at-a-time flow player with a thumb-reach Back / Next / Approve / Reject bar, a pinch-zoom diagram viewer, and card-based boards instead of grids.
+- Force a view with `?view=mobile` or `?view=desktop` on the URL; the choice is remembered for the session. Menu (desktop) and More (mobile) have a switch button.
+- Open a page directly with `?page=flow` (also `home`, `diag`, `board`, `more`; desktop: `review`, `align`, `dec`).
+- On a phone, use the browser's *Add to Home Screen* to open it full screen like an app.
+- Tablets (iPad) get the desktop layout.

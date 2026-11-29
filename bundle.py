@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-FILES = ["app.py", "flow_engine.py", "block_diagram.py", "topology_diagram.py", "bundle.py",
+FILES = ["app.py", "flow_engine.py", "block_diagram.py", "topology_diagram.py", "mobile.py", "bundle.py",
          "requirements.txt", "run_windows.bat", "README.md", "REVIEW.md", "DEPLOYMENT_OPTIONS.md", "DEPLOY.md",
          ".streamlit/config.toml"]
 NAME = "arch_flow_windows.zip"
