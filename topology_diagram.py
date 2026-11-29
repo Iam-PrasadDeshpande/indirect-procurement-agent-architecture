@@ -57,12 +57,12 @@ N = {
               "GitLab CI/CD", "one image digest promoted UAT to Production"),
     "reg":   ("Agent and tool registry", "agent record, tool descriptors, owners, approval",
               "AWS Agent Registry", "agent record, tool descriptors, owners, approval"),
-    "pol":   ("Policy store", "who may call which tool with which data class",
-              "AgentCore Policy (Cedar)", "who may call which tool with which data class"),
+    "pol":   ("Policy store", "org baseline plus per-agent set; who may call which tool, which data class",
+              "AgentCore Policy (Cedar)", "org baseline plus per-agent set; who may call which tool, which data class"),
     "obs":   ("Observability", "one trace id per request; cost per outcome",
               "CloudWatch + Evaluations", "one trace id per request; cost per outcome"),
-    "state": ("Memory + checkpoints", "per-user namespace; resume state for approvals",
-              "AgentCore Memory + checkpoint store", "per-user namespace; resume state for approvals"),
+    "state": ("Memory + checkpoints", "agent-own namespace, per user; resume state; platform sets retention",
+              "AgentCore Memory + checkpoint store", "agent-own namespace, per user; resume state; platform sets retention"),
 }
 
 EXAMPLE = [

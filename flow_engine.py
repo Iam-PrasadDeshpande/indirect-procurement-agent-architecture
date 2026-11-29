@@ -336,6 +336,9 @@ DECISIONS = [
     {"id": "D11", "priority": "P1", "decision": "Human approval waits: hold the session or checkpoint and resume",
      "options": "Keep session open while waiting | Checkpoint, end invocation, resume on approval event",
      "recommendation": "Checkpoint and resume on event; approvals stay in the system of record; no compute while waiting"},
+    {"id": "D12", "priority": "P1", "decision": "Policy and memory ownership: shared service or dedicated per agent",
+     "options": "Shared policy set and shared memory | Dedicated engine and store per agent | Shared engine and store, org baseline plus agent-scoped policy set and namespace",
+     "recommendation": "Shared policy engine with a mandatory org baseline (owned by security) plus a per-agent policy set that can only narrow it; per-agent memory namespace and dedicated checkpoints; retention, keys, deletion and audit owned by the platform; no cross-agent memory sharing, only explicit tool contracts"},
 ]
 
 LAYERS = [

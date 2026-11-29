@@ -71,7 +71,7 @@ def allocation_svg(vendor=False, dark=False):
     text(48, ybot + 52, f"New: the {len(scopes.DEDICATED)} dedicated components (own runtime, graph, tools, memory, role, identity, policy set, evaluation set).  "
                         f"Configured, not built: a slice in each of the {len(scopes.SHARED)} shared services.  "
                         f"Unchanged: the {len(scopes.EXISTING)} existing systems.", 13, 400, mut)
-    text(48, ybot + 72, "Open decision: memory and the policy set are treated as dedicated here; both could instead be a shared service with an agent-scoped namespace; confirm before build.",
+    text(48, ybot + 72, "Decision D12 (proposed): policy = shared engine, org baseline plus per-agent set; memory = dedicated namespace, platform-owned retention and keys.",
          12, 400, mut)
     h = ybot + 86 + 24
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" style="width:100%;height:auto" role="img" '

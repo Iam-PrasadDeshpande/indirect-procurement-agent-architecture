@@ -68,7 +68,7 @@ LEFT = ("Identity & access", [
 ])
 RIGHT = ("Rules & governance", [
     ("Business rules", ("ERP config + rules tool", "ERP config + rules tool"), "O4"),
-    ("Tool authorization", ("policy engine", "AgentCore Policy (Cedar)"), None),
+    ("Tool authorization", ("org baseline + agent set", "AgentCore Policy (Cedar)"), None),
     ("Human approval", ("ERP / ITSM workflow", "SAP workflow / ITSM"), "O3"),
     ("AI safety", ("guardrails at LLM gateway", "Portkey guardrails"), None),
     ("API governance", ("SAP API layer", "Apigee policies"), None),

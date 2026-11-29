@@ -43,3 +43,4 @@
 ### Decisions recorded on the Decision board
 - **D10** Agent deployment model: unit of deployment and what is shared.
 - **D11** Human approval waits: hold the session, or checkpoint and resume.
+- **D12** Policy and memory ownership: shared engine with an org baseline plus a per-agent policy set; per-agent memory namespace and checkpoints; retention, keys, deletion and audit owned by the platform.
